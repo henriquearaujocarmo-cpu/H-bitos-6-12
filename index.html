@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Meu Sistema</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-title" content="Meu Sistema">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#f6f5f2;--c:#fff;--t:#1d1d1f;--m:#777;--b:#e3e1db;--ac:#4f46e5;--g:#16a34a;--gb:#dcfce7;--r:#dc2626;--rb:#fee2e2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111214;--c:#1c1d21;--t:#f1f1f3;--m:#9a9aa3;--b:#2d2e34;--ac:#818cf8;--g:#4ade80;--gb:#12351f;--r:#f87171;--rb:#3b1717;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111214;--c:#1c1d21;--t:#f1f1f3;--m:#9a9aa3;--b:#2d2e34;--ac:#818cf8;--g:#4ade80;--gb:#12351f;--r:#f87171;--rb:#3b1717;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 12px 84px;max-width:560px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 10px}h2{font-size:16px;margin:14px 0 8px}
+.c{background:var(--c);border:1px solid var(--b);border-left:5px solid var(--b);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.c.g{border-left-color:var(--g);background:linear-gradient(var(--gb),var(--gb))}
+.c.r{border-left-color:var(--r);background:linear-gradient(var(--rb),var(--rb))}
+input,select,textarea,button{font:inherit;color:var(--t)}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--b);border-radius:8px;background:var(--c)}
+textarea{min-height:60vh;resize:vertical}
+button{border:1px solid var(--b);background:var(--c);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border:0}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}
+.yn{display:flex;gap:6px}.yn button{flex:1}.yn .on{background:var(--ac);color:#fff;border-color:var(--ac)}
+small,.m{color:var(--m);font-size:12px}.big{font-size:22px;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--c);border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:10px 0;font-size:12px}nav button.on{color:var(--ac);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal div{padding:6px 0;border-radius:8px;font-size:13px;position:relative}
+.cal .d{background:var(--c);border:1px solid var(--b);cursor:pointer}.cal .s{background:var(--ac);color:#fff}.cal .t{border-color:var(--ac)}
+.dot{display:flex;gap:2px;justify-content:center;height:6px}.dot i{width:5px;height:5px;border-radius:50%;box-shadow:0 0 0 1px var(--m)}.chip{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;box-shadow:0 0 0 1px var(--m)}
+.ti{display:flex;gap:8px;align-items:center;background:var(--c);border:1px solid var(--b);border-radius:10px;padding:8px;margin-bottom:6px}
+.ti>div{flex:1;display:flex;flex-direction:column}.ti input[type=checkbox]{width:22px;height:22px;flex:none}.ti input[type=number]{width:70px;flex:none}
+.dn{text-decoration:line-through;opacity:.6}.x{padding:2px 8px;border:0;color:var(--r);background:none;font-size:18px}
+.bar{height:10px;background:var(--b);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.ch{width:100%;height:80px}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.mod>div{background:var(--c);border-radius:16px;padding:20px;width:100%;max-width:380px;text-align:center}
+.fire{font-size:64px;line-height:1}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.hd b{flex:1;text-align:center;text-transform:capitalize}
+</style></head><body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const z=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+const $=s=>document.querySelector(s);
+let D;try{D=JSON.parse(localStorage.getItem('sist'))}catch(e){}
+D=D||{days:{},tasks:[],okrs:[],diary:{},limit:15};
+const save=()=>{try{localStorage.setItem('sist',JSON.stringify(D))}catch(e){}};
+const T=fmt(new Date());
+let tab='h',date=T,cd=T,cal=T.slice(0,7),om=T.slice(0,7),modal=0;
+const CC={'Vida Pessoal':'#ffffff','Faculdade':'#22c55e','EJ':'#3b82f6','Gerente Financeiro':'#eab308'};
+const br=d=>d.split('-').reverse().join('/');
+const nx=d=>fmt(new Date(new Date(d+'T12:00').getTime()+864e5));
+const prev=d=>{const t=new Date(d+'T12:00');t.setDate(t.getDate()-1);return fmt(t)};
+const sh=(s,n)=>{const a=s.split('-').map(Number),t=new Date(a[0],a[1]-1+n,1);return t.getFullYear()+'-'+z(t.getMonth()+1)};
+const mn=s=>{const a=s.split('-');return new Date(a[0],a[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
+const tm=t=>{if(!t)return null;const p=t.split(':');return +p[0]*60+ +p[1]};
+const hrs=x=>{const w=tm(x.wake),s=tm(x.sleep);if(w==null||s==null)return null;let h=w-s;if(h<=0)h+=1440;return h};
+const sp=x=>(x.g||[]).reduce((a,b)=>a+b.v,0);
+const dd=()=>D.days[date]||(D.days[date]={});
+function ev(x){const r={},w=tm(x.wake),s=tm(x.sleep),h=hrs(x);
+ if(w!=null)r.wake=w>=300&&w<=540?1:-1;
+ if(h!=null)r.hrs=h>=480?1:-1;
+ if(s!=null)r.sleep=(s>=1260||s==0)?1:-1;
+ if(x.pg!=null&&x.pg!=='')r.read=x.pg>=10?1:-1;
+ if(x.ig!=null&&x.ig!=='')r.ig=x.ig>30?-1:1;
+ if(x.tela!=null&&x.tela!=='')r.tela=x.tela>4?-1:1;
+ const Y=(k,v)=>{if(x[k]=='S')r[k]=v;else if(x[k]=='N')r[k]=-v};
+ Y('deus',1);Y('vef',-1);Y('ativ',1);Y('casa',1);Y('agen',1);Y('est',1);
+ if(x.g&&x.g.length)r.sal=sp(x)<=D.limit?1:-1;
+ return r}
+const P=d=>Object.values(ev(D.days[d]||{})).reduce((a,b)=>a+b,0);
+function stk(){let d=date;if(P(d)<=0&&d==T)d=prev(d);let n=0;while(P(d)>0){n++;d=prev(d)}
+ let b=0,c=0,l='';Object.keys(D.days).sort().forEach(k=>{if(P(k)>0){c=prev(k)==l?c+1:1;b=Math.max(b,c);l=k}});return[n,Math.max(b,n)]}
+function ch(){const a=[];for(let i=29;i>=0;i--){const t=new Date(date+'T12:00');t.setDate(t.getDate()-i);a.push(P(fmt(t)))}
+ const mx=Math.max(1,...a.map(Math.abs));
+ const pts=a.map((v,i)=>(i*300/29).toFixed(1)+','+(40-v/mx*36).toFixed(1)).join(' ');
+ return `<svg viewBox="0 0 300 80" class="ch" preserveAspectRatio="none"><line x1="0" x2="300" y1="40" y2="40" stroke="var(--b)"/><polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2.5"/></svg>`}
+function S(k,v){dd()[k]=v;save();R()}
+function addG(){const d=$('#gd').value,v=parseFloat($('#gv').value);if(!v)return;const x=dd();(x.g=x.g||[]).push({d,v});save();R()}
+function delG(i){dd().g.splice(i,1);save();R()}
+function eG(i,k,v){dd().g[i][k]=k=='v'?(parseFloat(v)||0):v;save();R()}
+
+function H(){const x=D.days[date]||{},e=ev(x),h=hrs(x),p=P(date),c=k=>e[k]>0?'g':e[k]<0?'r':'';
+ const I=(k,t,ph,ex='')=>`<input type="${t}" value="${E(x[k])}" placeholder="${ph}" ${ex} onchange="S('${k}',this.value)">`;
+ const Yn=k=>`<div class="yn"><button class="${x[k]=='S'?'on':''}" onclick="S('${k}','S')">Sim</button><button class="${x[k]=='N'?'on':''}" onclick="S('${k}','N')">Não</button></div>`;
+ const K=(k,t,b)=>`<div class="c ${c(k)}"><b>${t}</b>${b}</div>`;
+ const rw=a=>`<div class="row">${a}</div>`;
+ const cs=D.cs||T.slice(0,8)+'01';
+ let gb=0,gm=0,kk=cs;
+ for(let n=0;n<800&&kk<=date;n++){const s=sp(D.days[kk]||{});gm+=s;if(kk<date)gb+=D.limit-s;kk=nx(kk)}
+ const sd=D.limit-sp(x),disp=D.limit+gb,gor=gb+sd,smn=(D.mb||0)-gm,col=v=>v>=0?'var(--g)':'var(--r)';
+ const f=v=>'R$ '+v.toFixed(2).replace('.',',');
+ return `<h1>Hábitos sagrados</h1>${NB()}
+ <div class="hd"><button onclick="date=prev(date);R()">‹</button><input type="date" value="${date}" onchange="date=this.value||T;R()"><button onclick="date=fmt(new Date(new Date(date+'T12:00').getTime()+864e5));R()">›</button></div>
+ <div class="c" onclick="modal=1;R()" style="cursor:pointer"><div class="row" style="align-items:center"><div><small>Pontos do dia · toque p/ ofensiva</small><div class="big" style="color:${col(p)}">${p>0?'+':''}${p}</div></div><div style="flex:2">${ch()}</div></div></div>
+ ${K('wake','☀️ Acordou',I('wake','time'))}
+ ${K('sleep','🌙 Dormiu',I('sleep','time'))}
+ ${K('hrs','😴 Horas dormidas',h!=null?`<span class="big">${Math.floor(h/60)}h${z(h%60)}</span>`:'<small>Informe os dois horários</small>')}
+ ${K('read','📖 Leitura',I('book','text','Livro')+rw(I('pg','number','Páginas')+I('rmin','number','Minutos')))}
+ ${K('ig','📸 Instagram',I('ig','number','Minutos'))}
+ ${K('tela','📱 Tempo de tela',I('tela','number','Horas','step="0.1"'))}
+ ${K('deus','🙏 Deus',Yn('deus'))}
+ ${K('vef','🚫 VEF',Yn('vef'))}
+ ${K('ativ','🏃 Atividade física',Yn('ativ')+I('aq','text','Qual?')+rw(I('amin','number','Minutos')+I('acal','number','Kcal')))}
+ ${K('casa','🏠 Organização da casa',Yn('casa'))}
+ ${K('agen','🗓️ Agenda limpa',Yn('agen'))}
+ ${K('est','🎓 Estudo faculdade',Yn('est')+I('eq','text','O que estudou?')+I('emin','number','Minutos'))}
+ <div class="c"><b>😊 Humor</b><div class="yn">${['😞','😕','😐','🙂','😄'].map((s,i)=>`<button class="${x.hum===i?'on':''}" onclick="S('hum',${i})">${s}</button>`).join('')}</div></div>
+ <div class="c ${c('sal')}"><b>💰 Saldo diário</b>
+  <div class="row" style="align-items:center"><small>Limite por dia (R$)</small><input type="number" step="0.01" value="${D.limit}" onchange="D.limit=+this.value||0;save();R()"></div>
+  ${(x.g||[]).map((g,i)=>`<div class="row" style="align-items:center"><input value="${E(g.d)}" placeholder="Gasto" onchange="eG(${i},'d',this.value)"><input type="number" step="0.01" value="${g.v}" onchange="eG(${i},'v',this.value)"><button class="x" style="flex:none" onclick="delG(${i})">×</button></div>`).join('')}
+  <div class="row"><input id="gd" placeholder="Descrição"><input id="gv" type="number" step="0.01" placeholder="Valor"><button class="p" style="flex:none" onclick="addG()">+</button></div>
+  <small>Disponível hoje: ${f(disp)} (limite + gordura anterior)</small><div>Saldo do dia: <b style="color:${col(sd)}">${f(sd)}</b></div></div>
+ <div class="c"><b>📆 Saldo mensal</b><div class="row" style="align-items:center"><small>Orçamento do mês (R$)</small><input type="number" step="0.01" value="${D.mb||''}" onchange="D.mb=parseFloat(this.value)||0;save();R()"></div><small>Gastos desde ${br(cs)}: ${f(gm)}</small><span class="big" style="color:${col(smn)}">${f(smn)}</span></div>
+ <div class="c"><b>🐷 Gordura mensal</b><small>Acumulado desde ${br(cs)}: o que sobra de cada dia soma no limite do dia seguinte</small><span class="big" style="color:${col(gor)}">${f(gor)}</span></div>
+ <button onclick="modal=2;R()" style="width:100%">🔄 Reiniciar o mês (recebi)</button>`}
+
+function TD(id,v){const k=D.tasks.find(t=>t.id==id);k.done=v;save();R()}
+function TV(id,v){const k=D.tasks.find(t=>t.id==id);k.v=+v;k.done=k.g>0&&k.v>=k.g;save();R()}
+function TX(id){D.tasks=D.tasks.filter(t=>t.id!=id);save();R()}
+const gut=k=>k.gg&&k.gu&&k.gt?k.gg*k.gu*k.gt:0;
+function addT(){const t=$('#tt').value.trim();if(!t)return;D.tasks.push({id:Date.now(),t,d:$('#td').value||cd,cat:$('#tc').value,o:$('#to').value,mt:$('#tm').checked,g:+$('#tg').value||0,gg:+$('#tg1').value||0,gu:+$('#tg2').value||0,gt:+$('#tg3').value||0,v:0,done:false});save();R()}
+function C(){const a=cal.split('-').map(Number),f=new Date(a[0],a[1]-1,1).getDay(),n=new Date(a[0],a[1],0).getDate();
+ let g=['D','S','T','Q','Q','S','S'].map(s=>`<small>${s}</small>`).join('')+'<span></span>'.repeat(f);
+ for(let i=1;i<=n;i++){const k=cal+'-'+z(i),ts=D.tasks.filter(t=>t.d==k);
+  g+=`<div class="d ${k==cd?'s':''} ${k==T?'t':''}" onclick="cd='${k}';R()">${i}<div class="dot">${ts.slice(0,4).map(t=>`<i style="background:${t.done?'var(--g)':CC[t.cat]}"></i>`).join('')}</div></div>`}
+ const ti=k=>`<div class="ti" style="border-left:4px solid ${CC[k.cat]}"><div><b class="${k.done?'dn':''}">${E(k.t)}</b><small><i class="chip" style="background:${CC[k.cat]}"></i>${k.cat}${k.d!=cd?' · '+br(k.d):''}${gut(k)?' · GUT '+gut(k):''}</small>${k.o?`<small>${E(k.o)}</small>`:''}</div>${k.mt?`<input type="number" value="${k.v}" onchange="TV(${k.id},this.value)"><small>/${k.g}</small>`:`<input type="checkbox" ${k.done?'checked':''} onchange="TD(${k.id},this.checked)">`}<button class="x" onclick="TX(${k.id})">×</button></div>`;
+ const day=D.tasks.filter(t=>t.d==cd),up=D.tasks.filter(t=>!t.done&&t.d!=cd).sort((a,b)=>gut(b)-gut(a)||(a.d<b.d?-1:1)).slice(0,8);
+ return `<h1>Agenda e prazos</h1>
+ <div class="hd"><button onclick="cal=sh(cal,-1);R()">‹</button><b>${mn(cal)}</b><button onclick="cal=sh(cal,1);R()">›</button></div>
+ <div class="cal">${g}</div>
+ <h2>${br(cd)}</h2>${day.map(ti).join('')||'<p class="m">Nada neste dia.</p>'}
+ <div class="c"><b>Novo lançamento</b><input id="tt" placeholder="Ex.: Elaborar POT (metodologia GUT)">
+  <div class="row"><input id="td" type="date" value="${cd}"><select id="tc">${Object.keys(CC).map(k=>`<option>${k}</option>`).join('')}</select></div>
+  <textarea id="to" style="min-height:50px" placeholder="Observações"></textarea>
+  <small>Metodologia GUT (1 a 5): Gravidade × Urgência × Tendência</small><div class="row">${['tg1:Gravidade','tg2:Urgência','tg3:Tendência'].map(s=>{const a=s.split(':');return `<select id="${a[0]}"><option value="">${a[1]}</option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select>`}).join('')}</div>
+  <div class="row" style="align-items:center"><label><input id="tm" type="checkbox" style="width:auto"> Metrificar</label><input id="tg" type="number" placeholder="Meta (número)"></div>
+  <button class="p" onclick="addT()">Adicionar</button></div>
+ ${up.length?'<h2>Prioridades (GUT) e prazos</h2>'+up.map(ti).join(''):''}`}
+
+function addO(){const n=$('#on').value.trim(),g=+$('#og').value;if(!n||!g)return;D.okrs.push({id:Date.now(),m:om,n,g,u:$('#ou').value,l:[]});save();R()}
+function lO(id){const v=parseFloat($('#o'+id).value);if(!v)return;D.okrs.find(o=>o.id==id).l.push({d:T,v});save();R()}
+function xO(id){D.okrs=D.okrs.filter(o=>o.id!=id);save();R()}
+function O(){const l=D.okrs.filter(o=>o.m==om);
+ return `<h1>OKRs do mês</h1><div class="hd"><button onclick="om=sh(om,-1);R()">‹</button><b>${mn(om)}</b><button onclick="om=sh(om,1);R()">›</button></div>
+ ${l.map(o=>{const s=o.l.reduce((a,b)=>a+b.v,0),p=Math.min(100,s/o.g*100);return `<div class="c"><div class="row" style="align-items:center"><b>${E(o.n)}</b><button class="x" style="flex:none" onclick="xO(${o.id})">×</button></div>
+ <div class="bar"><i style="width:${p}%"></i></div><small>${s} / ${o.g} ${E(o.u)} · ${p.toFixed(0)}% · ${o.l.length} lançamentos</small>
+ <div class="row"><input id="o${o.id}" type="number" step="any" placeholder="Adicionar ${E(o.u)}"><button class="p" style="flex:none" onclick="lO(${o.id})">Lançar</button></div></div>`}).join('')||'<p class="m">Defina os objetivos do mês abaixo.</p>'}
+ <div class="c"><b>Novo objetivo</b><input id="on" placeholder="Ex.: Pedalar de bicicleta"><div class="row"><input id="og" type="number" placeholder="Meta (100)"><input id="ou" placeholder="Unidade (km)"></div><button class="p" onclick="addO()">Adicionar</button></div>`}
+
+function Di(){const ks=Object.keys(D.diary).filter(k=>D.diary[k]).sort().reverse().slice(0,15);
+ return `<h1>Diário</h1><div class="hd"><button onclick="date=prev(date);R()">‹</button><input type="date" value="${date}" onchange="date=this.value||T;R()"><button onclick="date=fmt(new Date(new Date(date+'T12:00').getTime()+864e5));R()">›</button></div>
+ <textarea style="min-height:240px" placeholder="Como foi o seu dia?" oninput="D.diary[date]=this.value;save()">${E(D.diary[date]||'').replace(/&amp;/g,'&amp;')}</textarea>
+ <h2>Entradas recentes</h2>${ks.map(k=>`<div class="c" style="cursor:pointer" onclick="date='${k}';R()"><b>${br(k)}</b><small>${E(D.diary[k].slice(0,90))}</small></div>`).join('')||'<p class="m">Ainda sem entradas.</p>'}${BKC()}`}
+
+function RM(){return `<div class="mod"><div style="text-align:left"><h2>🔄 Reiniciar o mês</h2><p class="m">Gordura e saldo mensal começam do zero a partir de hoje (${br(T)}). Hábitos, diário e lançamentos antigos continuam salvos.</p><small>Novo limite diário (R$)</small><input id="rl" type="number" step="0.01" value="${D.limit}"><small>Novo orçamento do mês (R$)</small><input id="rb" type="number" step="0.01" value="${D.mb||''}"><div class="row" style="margin-top:10px"><button onclick="modal=0;R()">Cancelar</button><button class="p" onclick="RS()">Reiniciar</button></div></div></div>`}
+function RS(){D.limit=parseFloat($('#rl').value)||D.limit;D.mb=parseFloat($('#rb').value)||0;D.cs=T;modal=0;save();R()}
+const NS=()=>typeof Notification=='undefined'?'x':Notification.permission;
+function NB(){const s=NS();if(s=='granted')return '<small>🔔 Lembrete das 7h ativo (funciona com o app aberto)</small>';if(s=='x')return '';return '<button onclick="NA()" style="width:100%;margin-bottom:8px">🔔 Ativar lembrete diário das 7h</button>'}
+function NA(){try{Notification.requestPermission().then(R)}catch(e){}}
+function NF(){try{const n=new Date();if(NS()!='granted'||D.ln==T||n.getHours()<7)return;D.ln=T;save();const o={body:'Hora de fazer seus lançamentos de hoje 🔥'};try{new Notification('Meu Sistema',o)}catch(e){navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification('Meu Sistema',o))}}catch(e){}}
+setInterval(NF,30000);
+let btxt='',bmsg='',bc=0;
+function BKC(){const old=!D.lb||(new Date(T)-new Date(D.lb))>7*864e5;
+ return `<h2>💾 Backup dos dados</h2><div class="c ${old?'r':'g'}"><small>${D.lb?'Último backup: '+br(D.lb):'Você ainda não fez backup.'}${old?' · faça um agora':''}</small>
+ <div class="row"><button class="p" onclick="bDown()">Baixar arquivo</button><button onclick="bCopy()">Copiar dados</button></div>
+ <small>Para restaurar ou trazer dados de outro aparelho: escolha o arquivo ou cole o texto abaixo.</small>
+ <input type="file" accept=".json,application/json" onchange="bFile(this.files[0])">
+ <textarea style="min-height:90px" placeholder="Cole aqui os dados copiados" oninput="btxt=this.value;bc=0">${E(btxt)}</textarea>
+ <button onclick="bImp()" style="${bc?'background:var(--r);color:#fff;border:0':''}">${bc?'Confirmar: substituir tudo':'Importar dados'}</button>${bmsg?`<small>${bmsg}</small>`:''}</div>`}
+function bDown(){try{D.lb=T;save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='meu-sistema-backup-'+T+'.json';document.body.appendChild(a);a.click();a.remove();bmsg='Arquivo gerado. Se nada baixou, use Copiar dados.'}catch(e){bmsg='Não foi possível baixar. Use Copiar dados.'}R()}
+function bCopy(){D.lb=T;save();btxt=JSON.stringify(D);bmsg='Dados no campo abaixo. Se o celular permitir, já foram copiados; senão, selecione e copie o texto.';try{navigator.clipboard.writeText(btxt)}catch(e){}R()}
+function bFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{btxt=r.result;bmsg='Arquivo lido. Toque em Importar dados.';bc=0;R()};r.readAsText(f)}
+function bImp(){try{const o=JSON.parse(btxt);if(!o||typeof o.days!='object'||!Array.isArray(o.tasks)||!Array.isArray(o.okrs)||typeof o.diary!='object')throw 0;if(!bc){bc=1;bmsg='Isso substitui os dados atuais deste aparelho.';return R()}o.limit=o.limit??15;D=o;save();bc=0;btxt='';bmsg='Dados importados com sucesso.'}catch(e){bmsg='Texto ou arquivo inválido.';bc=0}R()}
+function R(){const y=window.scrollY;
+ $('#app').innerHTML={h:H,c:C,o:O,d:Di}[tab]()+(modal==2?RM():modal?(()=>{const s=stk();return `<div class="mod" onclick="modal=0;R()"><div><div class="fire">${s[0]>0?'🔥':'🧊'}</div><div class="big">${s[0]} ${s[0]==1?'dia':'dias'} de ofensiva</div><p class="m">Recorde: ${s[1]} dias<br>Cada dia com pontuação positiva soma +1; dia zerado ou negativo reinicia.</p>${ch()}<button class="p" style="margin-top:10px">Fechar</button></div></div>`})():'');
+ $('#nav').innerHTML=[['h','🔥','Hábitos'],['c','📅','Agenda'],['o','🎯','OKRs'],['d','📓','Diário']].map(a=>`<button class="${tab==a[0]?'on':''}" onclick="tab='${a[0]}';R();scrollTo(0,0)">${a[1]}<br>${a[2]}</button>`).join('');
+ scrollTo(0,y)}
+R();
+NF();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
